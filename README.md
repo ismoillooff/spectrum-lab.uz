@@ -131,6 +131,7 @@ Production’da `/docs` va `/openapi.json` yopilishi mumkin. Nginx’dagi `/api/
 
 ```bash
 cd Backend
+.venv/bin/pip install -r requirements-dev.txt
 .venv/bin/python -m pytest
 cd ../Front
 npm test
