@@ -1,0 +1,39 @@
+# /etc/systemd/system/spectrum-lab-backend.service
+# Spectrum-lab.UZ API (FastAPI / uvicorn) on 127.0.0.1:8115 — exposed only via nginx /api.
+[Unit]
+Description=Spectrum-lab.UZ backend (FastAPI/uvicorn, 127.0.0.1:8115)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=root
+Group=www-data
+WorkingDirectory=/root/Project/spectrum-lab.uz/Backend
+# Settings come from Backend/.env (loaded by the app itself).
+Environment=PYTHONUNBUFFERED=1
+# Single worker on purpose: rate limits live in process memory.
+ExecStart=/root/Project/spectrum-lab.uz/Backend/.venv/bin/uvicorn main:app \
+    --host 127.0.0.1 --port 8115 --workers 1 \
+    --proxy-headers --forwarded-allow-ips 127.0.0.1 \
+    --no-server-header --log-level info
+Restart=always
+RestartSec=3
+TimeoutStopSec=15
+
+# Hardening: whole filesystem read-only except the request store.
+NoNewPrivileges=true
+PrivateTmp=true
+PrivateDevices=true
+ProtectSystem=strict
+ReadWritePaths=/root/Project/spectrum-lab.uz/Backend/data
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectControlGroups=true
+RestrictSUIDSGID=true
+LockPersonality=true
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
+UMask=0077
+
+[Install]
+WantedBy=multi-user.target
